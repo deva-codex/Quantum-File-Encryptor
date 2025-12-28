@@ -266,18 +266,26 @@ MAX_SECURITY_ANSWER_LENGTH = 200
 # ============================================================================
 
 def get_optimal_chunk_size():
-    """Calculate optimal chunk size based on 90% of available RAM"""
+    """Calculate optimal chunk size based on 90% of available RAM
+    
+    Note: ChaCha20-Poly1305 and AES-GCM have a maximum plaintext limit of 2^31 - 1 bytes
+    per encryption operation. We cap at 1.5GB to stay safely under this limit.
+    """
+    # Maximum chunk size: 1.5GB (safely under 2^31 - 1 AEAD limit)
+    MAX_CHUNK_SIZE = int(1.5 * 1024 * 1024 * 1024)  # 1.5 GB
+    MIN_CHUNK_SIZE = 256 * 1024 * 1024              # 256 MB
+    
     try:
         import psutil
         available_mem = psutil.virtual_memory().available
-        # Use 90% of AVAILABLE memory for maximum speed (not total)
-        # Cap between 256MB and 2GB for optimal performance
-        chunk_size = int(available_mem * 0.90)
-        chunk_size = max(256 * 1024 * 1024, min(chunk_size, 2 * 1024 * 1024 * 1024))  # 256MB - 2GB
+        # Use 70% of AVAILABLE memory for maximum speed (reduced from 90% for safety)
+        chunk_size = int(available_mem * 0.70)
+        chunk_size = max(MIN_CHUNK_SIZE, min(chunk_size, MAX_CHUNK_SIZE))
         return chunk_size
     except ImportError:
-        # Fallback: use 1GB chunks if psutil not available
-        return 1024 * 1024 * 1024
+        # Fallback: use 512MB chunks if psutil not available
+        return 512 * 1024 * 1024
+
 
 def get_nonce_for_chunk(salt: bytes, chunk_index: int) -> bytes:
     """Generate unique 12-byte nonce for each chunk"""
@@ -979,15 +987,22 @@ def encrypt_file_with_key(file_path: Path, key_bytes: bytes, output_path: Path =
     file_path = Path(file_path)
     file_size = file_path.stat().st_size
     
-    # Get optimal chunk size (70% of RAM)
+    # Get optimal chunk size (70% of RAM, max 1.5GB)
     chunk_size = get_optimal_chunk_size()
     total_chunks = (file_size + chunk_size - 1) // chunk_size
+    
+    # Debug output
+    print(f"\n  [DEBUG] File size: {file_size / (1024**3):.2f} GB")
+    print(f"  [DEBUG] Chunk size: {chunk_size / (1024**3):.2f} GB")
+    print(f"  [DEBUG] Total chunks: {total_chunks}")
     
     if progress_callback:
         progress_callback(0, 0, file_size, 0, "Initializing encryption...")
     
     # Generate salt for key derivation
     salt = secrets.token_bytes(SALT_SIZE)
+    
+    print("  [DEBUG] Deriving key with Argon2id...")
     
     # Derive encryption key using Argon2id (fast and reliable for large files)
     derived_key = hash_secret_raw(
@@ -999,6 +1014,9 @@ def encrypt_file_with_key(file_path: Path, key_bytes: bytes, output_path: Path =
         hash_len=DERIVED_KEY_LENGTH,
         type=Type.ID
     )
+    
+    print("  [DEBUG] Key derived! Starting encryption...")
+    
     algorithm = 'ChaCha20-Poly1305-Stream'
     
     cipher = ChaCha20Poly1305(derived_key)
@@ -1669,7 +1687,7 @@ def encrypt_folder_stream(folder_path: Path, key_bytes: bytes, output_path: Path
     except Exception as e:
         if output_path.exists():
             try: output_path.unlink()
-            except: pass
+            except Exception: pass
         return False, str(e)
 
 
@@ -1813,7 +1831,7 @@ def menu_encrypt():
             root.focus_force()  # Force focus
             file_path = filedialog.askopenfilename(parent=root, title="Select File to Encrypt")
             root.destroy()
-        except:
+        except Exception:
             file_path = input("  Enter file path: ").strip().strip('"')
         
         if not file_path:

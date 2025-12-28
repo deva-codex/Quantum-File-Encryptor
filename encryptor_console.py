@@ -200,6 +200,27 @@ def view_security_info():
 # ENCRYPTION
 # ════════════════════════════════════════════════════════════════════════════════════════
 
+# Maximum file size for in-memory encryption (2GB - 1 byte, the AEAD limit)
+MAX_MEMORY_ENCRYPT_SIZE = (2 ** 31) - 1024  # ~2GB with safety margin
+
+
+def print_progress_bar(pct, bytes_done, total, eta, message):
+    """Print a progress bar to the console"""
+    bar_width = 40
+    filled = int(bar_width * min(pct, 100) / 100)
+    bar = "█" * filled + "░" * (bar_width - filled)
+    
+    # Format speed
+    speed_str = ""
+    if "MB/s" in message or "GB/s" in message:
+        speed_str = message.split("|")[1].strip() if "|" in message else ""
+    
+    # Format ETA
+    eta_str = f"ETA: {int(eta)}s" if eta > 0 else "ETA: 0s"
+    
+    print(f"\r  {bar} {pct:5.1f}% │ {speed_str:>10s} │ {eta_str:10s}", end="", flush=True)
+
+
 def encrypt_file_menu():
     """Encrypt a file"""
     clear_screen()
@@ -233,7 +254,11 @@ def encrypt_file_menu():
         wait_for_enter()
         return
     
+    file_size = file_path.stat().st_size
     output_path = file_path.with_suffix(file_path.suffix + ".qenc")
+    
+    # Determine if we need streaming encryption for large files
+    use_streaming = file_size > MAX_MEMORY_ENCRYPT_SIZE
     
     print()
     print("  Choose password option:")
@@ -258,11 +283,14 @@ def encrypt_file_menu():
         print("  " + "=" * 60)
     
     print()
+    encryption_mode = "Streaming" if use_streaming else ("Quantum-Resistant" if QUANTUM_AVAILABLE else "Standard AES-256")
     print("  ┌" + "─" * 60 + "┐")
     print(f"  │  📄 Input:  {file_path.name[:45]:45s} │")
     print(f"  │  📦 Output: {output_path.name[:45]:45s} │")
-    print(f"  │  📊 Size:   {format_size(file_path.stat().st_size):45s} │")
-    print(f"  │  🔒 Mode:   {'Quantum-Resistant' if QUANTUM_AVAILABLE else 'Standard AES-256':45s} │")
+    print(f"  │  📊 Size:   {format_size(file_size):45s} │")
+    print(f"  │  🔒 Mode:   {encryption_mode:45s} │")
+    if use_streaming:
+        print(f"  │  ⚡ Note:   Large file - using streaming encryption         │")
     print("  └" + "─" * 60 + "┘")
     print()
     
@@ -273,50 +301,118 @@ def encrypt_file_menu():
         return
     
     print()
-    print("  🔄 Encrypting file...")
     
-    vault = get_vault()
+    # For large files, use streaming encryption from encryptor_app
+    if use_streaming:
+        print("  [⚡] Using streaming encryption for large file...")
+        print()
+        
+        try:
+            # Import streaming encryption function
+            from encryptor_app import encrypt_file_with_key
+            
+            # Convert password/key to bytes
+            # Generated keys are base64-encoded, user passwords are not
+            try:
+                key_bytes = base64.b64decode(password.encode('ascii'))
+            except Exception:
+                # Fallback for user-entered passwords (not base64)
+                key_bytes = password.encode('utf-8')
+            
+            # Encrypt with progress
+            success, result = encrypt_file_with_key(
+                file_path, 
+                key_bytes, 
+                output_path,
+                progress_callback=print_progress_bar
+            )
+            
+            print()  # New line after progress bar
+            
+            if success:
+                print()
+                print("  ╔" + "═" * 50 + "╗")
+                print("  ║     ✅ ENCRYPTION SUCCESSFUL!                  ║")
+                print("  ╚" + "═" * 50 + "╝")
+                print()
+                print(f"  📦 Encrypted file: {output_path.name}")
+                print(f"  📊 Original size: {format_size(file_size)}")
+                print(f"  📊 Encrypted size: {format_size(Path(result).stat().st_size)}")
+                print()
+                print("  ⚠️  Remember to save your encryption key!")
+            else:
+                print(f"  ❌ Encryption failed: {result}")
+        
+        except ImportError as e:
+            print(f"  ❌ Cannot import streaming encryption: {e}")
+            print("     Large file encryption requires encryptor_app.py")
+        except Exception as e:
+            print(f"  ❌ Encryption failed: {e}")
     
-    # Read file
-    print("  📖 Reading file...", end="", flush=True)
-    with open(file_path, 'rb') as f:
-        plaintext = f.read()
-    print(" ✓")
-    
-    # Create metadata
-    metadata = {
-        'original_name': file_path.name,
-        'original_size': len(plaintext),
-        'encrypted_at': datetime.now().isoformat(),
-        'encryption_level': ENCRYPTION_LEVEL,
-    }
-    metadata_bytes = json.dumps(metadata).encode()
-    combined = len(metadata_bytes).to_bytes(4, 'big') + metadata_bytes + plaintext
-    
-    # Encrypt
-    print("  🔐 Applying quantum-resistant encryption...", end="", flush=True)
-    encrypted_data = vault.encrypt(combined, password)
-    print(" ✓")
-    
-    # Write encrypted file
-    print("  💾 Writing encrypted file...", end="", flush=True)
-    with open(output_path, 'wb') as f:
-        f.write(MAGIC_HEADER)
-        f.write(VERSION.to_bytes(2, 'big'))
-        f.write(len(encrypted_data).to_bytes(8, 'big'))
-        f.write(encrypted_data)
-    print(" ✓")
-    
-    print()
-    print("  ╔" + "═" * 50 + "╗")
-    print("  ║     ✅ ENCRYPTION SUCCESSFUL!                  ║")
-    print("  ╚" + "═" * 50 + "╝")
-    print()
-    print(f"  📦 Encrypted file: {output_path.name}")
-    print(f"  📊 Original size: {format_size(len(plaintext))}")
-    print(f"  📊 Encrypted size: {format_size(output_path.stat().st_size)}")
-    print()
-    print("  ⚠️  Remember to save your encryption key!")
+    else:
+        # Standard in-memory encryption for smaller files
+        print("  🔄 Encrypting file...")
+        
+        vault = get_vault()
+        
+        # Read file
+        print("  📖 Reading file...", end="", flush=True)
+        try:
+            with open(file_path, 'rb') as f:
+                plaintext = f.read()
+            print(" ✓")
+        except MemoryError:
+            print()
+            print("  ❌ Out of memory! File too large for in-memory encryption.")
+            print("     This shouldn't happen - please report this bug.")
+            wait_for_enter()
+            return
+        except Exception as e:
+            print()
+            print(f"  ❌ Error reading file: {e}")
+            wait_for_enter()
+            return
+        
+        # Create metadata
+        metadata = {
+            'original_name': file_path.name,
+            'original_size': len(plaintext),
+            'encrypted_at': datetime.now().isoformat(),
+            'encryption_level': ENCRYPTION_LEVEL,
+        }
+        metadata_bytes = json.dumps(metadata).encode()
+        combined = len(metadata_bytes).to_bytes(4, 'big') + metadata_bytes + plaintext
+        
+        # Encrypt
+        print("  🔐 Applying quantum-resistant encryption...", end="", flush=True)
+        try:
+            encrypted_data = vault.encrypt(combined, password)
+            print(" ✓")
+        except Exception as e:
+            print()
+            print(f"  ❌ Encryption failed: {e}")
+            wait_for_enter()
+            return
+        
+        # Write encrypted file
+        print("  💾 Writing encrypted file...", end="", flush=True)
+        with open(output_path, 'wb') as f:
+            f.write(MAGIC_HEADER)
+            f.write(VERSION.to_bytes(2, 'big'))
+            f.write(len(encrypted_data).to_bytes(8, 'big'))
+            f.write(encrypted_data)
+        print(" ✓")
+        
+        print()
+        print("  ╔" + "═" * 50 + "╗")
+        print("  ║     ✅ ENCRYPTION SUCCESSFUL!                  ║")
+        print("  ╚" + "═" * 50 + "╝")
+        print()
+        print(f"  📦 Encrypted file: {output_path.name}")
+        print(f"  📊 Original size: {format_size(len(plaintext))}")
+        print(f"  📊 Encrypted size: {format_size(output_path.stat().st_size)}")
+        print()
+        print("  ⚠️  Remember to save your encryption key!")
     
     wait_for_enter()
 
@@ -324,6 +420,9 @@ def encrypt_file_menu():
 # ════════════════════════════════════════════════════════════════════════════════════════
 # DECRYPTION
 # ════════════════════════════════════════════════════════════════════════════════════════
+
+# Magic headers
+STREAM_MAGIC = b"SVLS"  # Streaming Large file format
 
 def decrypt_file_menu():
     """Decrypt a file"""
@@ -361,7 +460,25 @@ def decrypt_file_menu():
             wait_for_enter()
             return
     
+    # Detect file format first
+    try:
+        with open(file_path, 'rb') as f:
+            magic = f.read(4)
+    except Exception as e:
+        print(f"  ❌ Error reading file: {e}")
+        wait_for_enter()
+        return
+    
+    # Check if this is a streaming format (large file) or QVLT format
+    is_streaming = (magic == STREAM_MAGIC)
+    
     print()
+    if is_streaming:
+        print("  ℹ️  Detected: Streaming-encrypted large file")
+    else:
+        print("  ℹ️  Detected: Standard encrypted file")
+    print()
+    
     password = input("  Enter decryption key/password: ").strip()
     
     if not password:
@@ -370,6 +487,53 @@ def decrypt_file_menu():
         return
     
     print()
+    
+    # Handle streaming format for large files
+    if is_streaming:
+        print("  [⚡] Using streaming decryption for large file...")
+        print()
+        
+        try:
+            from encryptor_app import decrypt_file_with_key
+            
+            # Convert password/key to bytes
+            # Generated keys are base64-encoded, user passwords are not
+            try:
+                key_bytes = base64.b64decode(password.encode('ascii'))
+            except Exception:
+                # Fallback for user-entered passwords (not base64)
+                key_bytes = password.encode('utf-8')
+            
+            success, result, original_name = decrypt_file_with_key(
+                file_path,
+                key_bytes,
+                progress_callback=print_progress_bar
+            )
+            
+            print()  # New line after progress bar
+            
+            if success:
+                print()
+                print("  ╔" + "═" * 50 + "╗")
+                print("  ║     ✅ DECRYPTION SUCCESSFUL!                  ║")
+                print("  ╚" + "═" * 50 + "╝")
+                print()
+                print(f"  📄 Decrypted file: {Path(result).name}")
+                print(f"  📊 Original name: {original_name}")
+                print(f"  📊 Size: {format_size(Path(result).stat().st_size)}")
+            else:
+                print(f"  ❌ Decryption failed: {result}")
+        
+        except ImportError as e:
+            print(f"  ❌ Cannot import streaming decryption: {e}")
+            print("     Large file decryption requires encryptor_app.py")
+        except Exception as e:
+            print(f"  ❌ Decryption failed: {e}")
+        
+        wait_for_enter()
+        return
+    
+    # Handle QVLT format (standard small file encryption)
     print("  🔄 Decrypting file...")
     
     vault = get_vault()
@@ -382,6 +546,7 @@ def decrypt_file_menu():
             if magic != MAGIC_HEADER:
                 print()
                 print("  ❌ Not a valid QVLT encrypted file!")
+                print("     Supported formats: QVLT, SVLS")
                 wait_for_enter()
                 return
             
@@ -389,6 +554,12 @@ def decrypt_file_menu():
             enc_len = int.from_bytes(f.read(8), 'big')
             encrypted_data = f.read(enc_len)
         print(" ✓")
+    except MemoryError:
+        print()
+        print("  ❌ Out of memory! File too large.")
+        print("     This shouldn't happen for QVLT format files.")
+        wait_for_enter()
+        return
     except Exception as e:
         print()
         print(f"  ❌ Error reading file: {e}")
@@ -413,10 +584,16 @@ def decrypt_file_menu():
     
     # Parse metadata
     print("  📋 Extracting original file...", end="", flush=True)
-    metadata_len = int.from_bytes(decrypted[:4], 'big')
-    metadata = json.loads(decrypted[4:4+metadata_len].decode())
-    plaintext = decrypted[4+metadata_len:]
-    print(" ✓")
+    try:
+        metadata_len = int.from_bytes(decrypted[:4], 'big')
+        metadata = json.loads(decrypted[4:4+metadata_len].decode())
+        plaintext = decrypted[4+metadata_len:]
+        print(" ✓")
+    except Exception as e:
+        print()
+        print(f"  ❌ Error parsing decrypted data: {e}")
+        wait_for_enter()
+        return
     
     # Write decrypted file
     original_name = metadata.get('original_name', 'decrypted_file')
