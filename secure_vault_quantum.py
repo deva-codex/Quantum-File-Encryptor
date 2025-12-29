@@ -63,18 +63,29 @@ except ImportError:
     MLKEM_PROVIDER = None
 
 # Fallback: Pure Python Kyber implementation
+# Fallback: Pure Python Kyber implementation
 if not MLKEM_AVAILABLE:
     try:
+        # Try original kyber package
         from kyber import Kyber1024
         MLKEM_AVAILABLE = True
         MLKEM_PROVIDER = "kyber-py"
     except ImportError:
-        pass
+        try:
+            # Try kyber-py (py3-kyber_py) package
+            from kyber_py.ml_kem.default_parameters import ML_KEM_1024
+            MLKEM_AVAILABLE = True
+            MLKEM_PROVIDER = "kyber_py"
+        except ImportError:
+            pass
 
 if not MLKEM_AVAILABLE:
-    print("WARNING: No ML-KEM library found. Using simulated quantum resistance.")
-    print("   For full FIPS 203 compliance, install: pip install liboqs-python")
-    MLKEM_PROVIDER = "simulated"
+    print("═" * 60)
+    print("⚠️  POST-QUANTUM CRYPTOGRAPHY NOT AVAILABLE")
+    print("    Using CLASSICAL ENCRYPTION ONLY (AES-256-GCM)")
+    print("    For quantum resistance, install: pip install liboqs-python")
+    print("═" * 60)
+    MLKEM_PROVIDER = "classical_only"
 
 # Post-Quantum Cryptography - ML-DSA (Dilithium) for Digital Signatures (FIPS 204)
 # NOTE: Deferred initialization to avoid GIL issues with Python 3.14
@@ -89,9 +100,9 @@ MLDSA_PROVIDER = MLKEM_PROVIDER if MLKEM_AVAILABLE else "simulated"
 class QuantumVaultConfig:
     """Security configuration for quantum-resistant encryption"""
     
-    # Argon2id parameters (OWASP recommended)
-    ARGON2_TIME_COST = 3        # Iterations
-    ARGON2_MEMORY_COST = 65536  # 64 MB (good balance)
+    # Argon2id parameters (optimized for speed + security)
+    ARGON2_TIME_COST = 4        # Iterations (increased for security)
+    ARGON2_MEMORY_COST = 32768  # 32 MB (2x faster, still GPU-resistant)
     ARGON2_PARALLELISM = 4      # 4 threads
     ARGON2_HASH_LENGTH = 32     # 256 bits
     
@@ -143,6 +154,9 @@ class MLKEM1024:
         elif self.provider == "kyber-py":
             # Use pure Python Kyber implementation
             self.kem = Kyber1024
+        elif self.provider == "kyber_py":
+             # Use kyber_py package
+             self.kem = ML_KEM_1024
         else:
             # Simulated fallback using classical crypto
             self.kem = None
@@ -160,6 +174,10 @@ class MLKEM1024:
             return public_key, secret_key
         
         elif self.provider == "kyber-py":
+            public_key, secret_key = self.kem.keygen()
+            return public_key, secret_key
+        
+        elif self.provider == "kyber_py":
             public_key, secret_key = self.kem.keygen()
             return public_key, secret_key
         
@@ -191,6 +209,11 @@ class MLKEM1024:
         
         elif self.provider == "kyber-py":
             ciphertext, shared_secret = self.kem.encaps(public_key)
+            return ciphertext, shared_secret
+        
+        elif self.provider == "kyber_py":
+            # kyber_py returns (shared_secret, ciphertext) - Note the swap!
+            shared_secret, ciphertext = self.kem.encaps(public_key)
             return ciphertext, shared_secret
         
         else:
@@ -225,6 +248,10 @@ class MLKEM1024:
             return shared_secret
         
         elif self.provider == "kyber-py":
+            shared_secret = self.kem.decaps(secret_key, ciphertext)
+            return shared_secret
+            
+        elif self.provider == "kyber_py":
             shared_secret = self.kem.decaps(secret_key, ciphertext)
             return shared_secret
         

@@ -251,11 +251,11 @@ STREAM_MAGIC = b"SVLS"
 # ============================================================================
 SALT_SIZE = 16
 NONCE_SIZE = 12
-KEY_DERIVATION_TIME_COST = 3
-KEY_DERIVATION_MEMORY_COST = 65536
+KEY_DERIVATION_TIME_COST = 4      # Iterations (increased for security)
+KEY_DERIVATION_MEMORY_COST = 32768  # 32 MB (2x faster, still GPU-resistant)
 KEY_DERIVATION_PARALLELISM = 4
 DERIVED_KEY_LENGTH = 32
-MASTER_KEY_SIZE = 128
+MASTER_KEY_SIZE = 32  # 256-bit key (AES-256 standard)
 MAX_FAILED_ATTEMPTS = 3
 BASE_LOCKOUT_HOURS = 24
 MAX_SECURITY_QUESTION_LENGTH = 500
@@ -318,8 +318,8 @@ def format_speed(bytes_per_sec: float) -> str:
 
 
 def generate_key() -> str:
-    """Generate a random encryption key and return as base64 string"""
-    raw_key = secrets.token_bytes(128)
+    """Generate a random 256-bit encryption key and return as base64 string"""
+    raw_key = secrets.token_bytes(32)  # 256-bit key - AES-256 standard
     return base64.b64encode(raw_key).decode('ascii')
 
 
@@ -1049,22 +1049,16 @@ def encrypt_file_with_key(file_path: Path, key_bytes: bytes, output_path: Path =
     file_path = Path(file_path)
     file_size = file_path.stat().st_size
     
-    # Get optimal chunk size (70% of RAM, max 1.5GB)
+    # Calculate chunks
     chunk_size = get_optimal_chunk_size()
-    total_chunks = (file_size + chunk_size - 1) // chunk_size
+    total_chunks = max(1, (file_size + chunk_size - 1) // chunk_size)
     
-    # Debug output
-    print(f"\n  [DEBUG] File size: {file_size / (1024**3):.2f} GB")
-    print(f"  [DEBUG] Chunk size: {chunk_size / (1024**3):.2f} GB")
-    print(f"  [DEBUG] Total chunks: {total_chunks}")
-    
+    # Pre-progress callback for initialization
     if progress_callback:
         progress_callback(0, 0, file_size, 0, "Initializing encryption...")
     
     # Generate salt for key derivation
     salt = secrets.token_bytes(SALT_SIZE)
-    
-    print("  [DEBUG] Deriving key with Argon2id...")
     
     # Derive encryption key using Argon2id (fast and reliable for large files)
     derived_key = hash_secret_raw(
@@ -1076,8 +1070,6 @@ def encrypt_file_with_key(file_path: Path, key_bytes: bytes, output_path: Path =
         hash_len=DERIVED_KEY_LENGTH,
         type=Type.ID
     )
-    
-    print("  [DEBUG] Key derived! Starting encryption...")
     
     algorithm = 'ChaCha20-Poly1305-Stream'
     
@@ -1153,7 +1145,8 @@ def encrypt_file_with_key(file_path: Path, key_bytes: bytes, output_path: Path =
             for chunk_idx in range(total_chunks):
                 # Read chunk
                 chunk_data = infile.read(chunk_size)
-                if not chunk_data:
+                # For empty files, chunk_data will be empty but we still need to encrypt it
+                if not chunk_data and chunk_idx > 0:
                     break
                 
                 # Generate unique nonce for this chunk
