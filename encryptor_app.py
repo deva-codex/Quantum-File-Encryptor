@@ -437,6 +437,14 @@ def record_failed_attempt(encrypted_file: Path):
             'unlock_time': None
         }
     
+    # On Windows, clear hidden attribute before writing
+    if sys.platform == 'win32' and lock_file.exists():
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetFileAttributesW(str(lock_file), 0x80)  # NORMAL
+        except (AttributeError, OSError):
+            pass
+    
     with open(lock_file, 'w') as f:
         json.dump(data, f, indent=2)
     
@@ -455,7 +463,17 @@ def clear_lockout(encrypted_file: Path):
     """Clear the lockout after successful decryption"""
     lock_file = get_lockout_file(encrypted_file)
     if lock_file.exists():
-        lock_file.unlink()
+        # On Windows, clear hidden attribute before deleting
+        if sys.platform == 'win32':
+            try:
+                import ctypes
+                ctypes.windll.kernel32.SetFileAttributesW(str(lock_file), 0x80)  # NORMAL
+            except (AttributeError, OSError):
+                pass
+        try:
+            lock_file.unlink()
+        except (OSError, PermissionError):
+            pass
 
 
 def format_time_remaining(unlock_time: datetime) -> str:
@@ -1336,7 +1354,10 @@ def decrypt_file_with_key(file_path: Path, key_bytes: bytes, output_path: Path =
             meta_bytes = infile.read(meta_len)
             salt = infile.read(SALT_SIZE)
             
-            metadata = json.loads(meta_bytes.decode())
+            try:
+                metadata = json.loads(meta_bytes.decode())
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                return False, "File appears to be corrupted or not a valid encrypted file.", None
             original_name = metadata.get('name', 'decrypted_file')
             
             # Derive key using Argon2id
