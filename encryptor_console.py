@@ -1,12 +1,12 @@
 """
-╔══════════════════════════════════════════════════════════════════════════════════════════════════╗
-║                                                                                                  ║
-║   🔐 QUANTUM FILE ENCRYPTOR - Interactive Console Version                                       ║
-║                                                                                                  ║
-║   No GUI dependencies required - works on ANY Python installation!                              ║
-║   Uses Post-Quantum Hybrid Encryption (QuantumSecureVault)                                      ║
-║                                                                                                  ║
-╚══════════════════════════════════════════════════════════════════════════════════════════════════╝
++==================================================================================================+
+|                                                                                                  |
+|   QUANTUM FILE ENCRYPTOR - Interactive Console Version                                           |
+|                                                                                                  |
+|   No GUI dependencies required - works on ANY Python installation!                              |
+|   Uses Post-Quantum Hybrid Encryption (QuantumSecureVault)                                      |
+|                                                                                                  |
++==================================================================================================+
 """
 
 import sys
@@ -41,23 +41,23 @@ except ImportError:
         ENCRYPTION_LEVEL = "STANDARD"
         QUANTUM_AVAILABLE = False
     except ImportError:
-        print("❌ Error: No encryption module found!")
+        print("[ERROR] No encryption module found!")
         print("   Make sure secure_vault_quantum.py or secure_vault.py exists.")
         input("Press Enter to exit...")
         sys.exit(1)
 
 
-# ════════════════════════════════════════════════════════════════════════════════════════
+# ==========================================================================================
 # CONSTANTS
-# ════════════════════════════════════════════════════════════════════════════════════════
+# ==========================================================================================
 
 MAGIC_HEADER = b"QVLT"  # Quantum VauLT
 VERSION = 2
 
 
-# ════════════════════════════════════════════════════════════════════════════════════════
+# ==========================================================================================
 # UTILITY FUNCTIONS
-# ════════════════════════════════════════════════════════════════════════════════════════
+# ==========================================================================================
 
 # File dialog support (tkinter is built-in)
 def select_file(title="Select a file", filetypes=None, save=False):
@@ -124,36 +124,38 @@ def get_version():
 
 
 def print_header():
-    """Print the application header"""
+    """Print the application header - Clean minimal design"""
     version = get_version()
     print()
-    print("╔" + "═" * 78 + "╗")
-    print("║" + " " * 78 + "║")
-    print("║" + f"   🔐 QUANTUM FILE ENCRYPTOR  v{version}".center(78) + "║")
+    print("  +==============================================================+")
+    print("  |                                                              |")
+    print(f"  |           QUANTUM FILE ENCRYPTOR  v{version}                   |")
     if QUANTUM_AVAILABLE:
-        print("║" + "   Post-Quantum Hybrid Encryption (ML-KEM-1024 + AES-256-GCM)".center(78) + "║")
+        print("  |     Post-Quantum Hybrid Encryption (ML-KEM + AES-256)       |")
     else:
-        print("║" + "   Industry-Standard Encryption (AES-256-GCM + Argon2id)".center(78) + "║")
-    print("║" + " " * 78 + "║")
-    print("╠" + "═" * 78 + "╣")
+        print("  |     Industry-Standard Encryption (AES-256-GCM)              |")
+    print("  |                                                              |")
+    print("  +--------------------------------------------------------------+")
     if QUANTUM_AVAILABLE:
-        print("║" + "   NIST Level 5 Security  |  Quantum-Resistant  |  FIPS 203".center(78) + "║")
+        print("  |     NIST Level 5  *  Quantum-Resistant  *  FIPS 203         |")
     else:
-        print("║" + "   256-bit Security  |  AES-256-GCM  |  Argon2id".center(78) + "║")
-    print("╚" + "═" * 78 + "╝")
+        print("  |     256-bit Security  *  AES-256-GCM  *  Argon2id           |")
+    print("  +==============================================================+")
     print()
 
 
 def print_menu():
-    """Print the main menu"""
-    print("┌" + "─" * 40 + "┐")
-    print("│         MAIN MENU                     │")
-    print("├" + "─" * 40 + "┤")
-    print("│  [1]  Encrypt a File                │")
-    print("│  [2] 🔓 Decrypt a File                │")
-    print("│  [3] ℹ️  View Security Information     │")
-    print("│  [0] 🚪 Exit                          │")
-    print("└" + "─" * 40 + "┘")
+    """Print the main menu - Clean minimal design"""
+    print("  +--------------------------------------+")
+    print("  |            MAIN  MENU                |")
+    print("  +--------------------------------------+")
+    print("  |                                      |")
+    print("  |   [1]  Encrypt a File                |")
+    print("  |   [2]  Decrypt a File                |")
+    print("  |   [3]  Security Information          |")
+    print("  |   [0]  Exit                          |")
+    print("  |                                      |")
+    print("  +--------------------------------------+")
     print()
 
 
@@ -285,12 +287,12 @@ def encrypt_file_menu():
     clear_screen()
     print_header()
     
-    print("╔" + "═" * 50 + "╗")
-    print("║     🔒 ENCRYPT A FILE                           ║")
-    print("╚" + "═" * 50 + "╝")
+    print("  +==================================================+")
+    print("  |           ENCRYPT A FILE                        |")
+    print("  +==================================================+")
     print()
     
-    print("  📂 Opening file selector...")
+    print("  [*] Opening file selector...")
     print()
     
     file_path = select_file(
@@ -304,19 +306,19 @@ def encrypt_file_menu():
         file_path = input("  File path: ").strip().strip('"').strip("'")
     
     if not file_path:
-        print("  ❌ No file specified.")
+        print("  [ERROR] No file specified.")
         wait_for_enter()
         return
     
     file_path = Path(file_path)
     
     if not file_path.exists():
-        print(f"  ❌ File not found: {file_path}")
+        print(f"  [ERROR] File not found: {file_path}")
         wait_for_enter()
         return
     
     if file_path.suffix == '.qenc':
-        print("  ❌ This file is already encrypted!")
+        print("  [ERROR] This file is already encrypted!")
         wait_for_enter()
         return
     
@@ -337,32 +339,32 @@ def encrypt_file_menu():
     if choice == '2':
         password = input("  Enter password: ").strip()
         if not password:
-            print("  ❌ Password cannot be empty.")
+            print("  [ERROR] Password cannot be empty.")
             wait_for_enter()
             return
     else:
         password = generate_password()
         print()
-        print("  🔑 Generated Key (SAVE THIS!):")
+        print("  [KEY] Generated Key (SAVE THIS!):")
         print("  " + "=" * 60)
         print(f"    {password}")
         print("  " + "=" * 60)
     
     print()
     encryption_mode = "Streaming" if use_streaming else ("Quantum-Resistant" if QUANTUM_AVAILABLE else "Standard AES-256")
-    print("  ┌" + "─" * 60 + "┐")
-    print(f"  │  📄 Input:  {file_path.name[:45]:45s} │")
-    print(f"  │  📦 Output: {output_path.name[:45]:45s} │")
-    print(f"  │  📊 Size:   {format_size(file_size):45s} │")
-    print(f"  │  🔒 Mode:   {encryption_mode:45s} │")
+    print("  +--------------------------------------------------------------+")
+    print(f"  |  Input:  {file_path.name[:47]:47s} |")
+    print(f"  |  Output: {output_path.name[:47]:47s} |")
+    print(f"  |  Size:   {format_size(file_size):47s} |")
+    print(f"  |  Mode:   {encryption_mode:47s} |")
     if use_streaming:
-        print(f"  │  ⚡ Note:   Large file - using streaming encryption         │")
-    print("  └" + "─" * 60 + "┘")
+        print(f"  |  Note:   Large file - using streaming encryption           |")
+    print("  +--------------------------------------------------------------+")
     print()
     
     confirm = input("  Proceed with encryption? (y/n): ").strip().lower()
     if confirm != 'y':
-        print("  ❌ Cancelled.")
+        print("  [CANCELLED]")
         wait_for_enter()
         return
     
@@ -370,7 +372,7 @@ def encrypt_file_menu():
     
     # For large files, use streaming encryption from encryptor_app
     if use_streaming:
-        print("  [⚡] Using streaming encryption for large file...")
+        print("  [*] Using streaming encryption for large file...")
         print()
         
         try:
@@ -397,53 +399,53 @@ def encrypt_file_menu():
             
             if success:
                 print()
-                print("  ╔" + "═" * 50 + "╗")
-                print("  ║     ✅ ENCRYPTION SUCCESSFUL!                  ║")
-                print("  ╚" + "═" * 50 + "╝")
+                print("  +==================================================+")
+                print("  |         ENCRYPTION SUCCESSFUL!                   |")
+                print("  +==================================================+")
                 print()
-                print(f"  📦 Encrypted file: {output_path.name}")
-                print(f"  📊 Original size: {format_size(file_size)}")
-                print(f"  📊 Encrypted size: {format_size(Path(result).stat().st_size)}")
+                print(f"  [FILE] Encrypted: {output_path.name}")
+                print(f"  [SIZE] Original: {format_size(file_size)}")
+                print(f"  [SIZE] Encrypted: {format_size(Path(result).stat().st_size)}")
                 print()
-                print("  ┌" + "─" * 56 + "┐")
-                print("  │  ⚠️  SAVE YOUR ENCRYPTION KEY - YOU WILL NEED IT!    │")
-                print("  ├" + "─" * 56 + "┤")
-                print(f"  │  🔑 KEY: {password[:40]:<44} │")
-                if len(password) > 40:
-                    print(f"  │         {password[40:]:<48} │")
-                print("  └" + "─" * 56 + "┘")
+                print("  +--------------------------------------------------------+")
+                print("  |  [!] SAVE YOUR ENCRYPTION KEY - YOU WILL NEED IT!     |")
+                print("  +--------------------------------------------------------+")
+                print(f"  |  KEY: {password[:46]:<50} |")
+                if len(password) > 46:
+                    print(f"  |       {password[46:]:<52} |")
+                print("  +--------------------------------------------------------+")
                 print()
-                print("  ⚠️  Without this key, your file CANNOT be recovered!")
+                print("  [WARNING] Without this key, your file CANNOT be recovered!")
             else:
-                print(f"  ❌ Encryption failed: {result}")
+                print(f"  [ERROR] Encryption failed: {result}")
         
         except ImportError as e:
-            print(f"  ❌ Cannot import streaming encryption: {e}")
-            print("     Large file encryption requires encryptor_app.py")
+            print(f"  [ERROR] Cannot import streaming encryption: {e}")
+            print("          Large file encryption requires encryptor_app.py")
         except Exception as e:
-            print(f"  ❌ Encryption failed: {e}")
+            print(f"  [ERROR] Encryption failed: {e}")
     
     else:
         # Standard in-memory encryption for smaller files
-        print("  🔄 Encrypting file...")
+        print("  [*] Encrypting file...")
         
         vault = get_vault()
         
         # Read file
-        print("  📖 Reading file...", end="", flush=True)
+        print("  [>] Reading file...", end="", flush=True)
         try:
             with open(file_path, 'rb') as f:
                 plaintext = f.read()
-            print(" ✓")
+            print(" OK")
         except MemoryError:
             print()
-            print("  ❌ Out of memory! File too large for in-memory encryption.")
-            print("     This shouldn't happen - please report this bug.")
+            print("  [ERROR] Out of memory! File too large for in-memory encryption.")
+            print("          This shouldn't happen - please report this bug.")
             wait_for_enter()
             return
         except Exception as e:
             print()
-            print(f"  ❌ Error reading file: {e}")
+            print(f"  [ERROR] Error reading file: {e}")
             wait_for_enter()
             return
         
@@ -458,42 +460,42 @@ def encrypt_file_menu():
         combined = len(metadata_bytes).to_bytes(4, 'big') + metadata_bytes + plaintext
         
         # Encrypt
-        print("  🔐 Applying quantum-resistant encryption...", end="", flush=True)
+        print("  [>] Applying quantum-resistant encryption...", end="", flush=True)
         try:
             encrypted_data = vault.encrypt(combined, password)
-            print(" ✓")
+            print(" OK")
         except Exception as e:
             print()
-            print(f"  ❌ Encryption failed: {e}")
+            print(f"  [ERROR] Encryption failed: {e}")
             wait_for_enter()
             return
         
         # Write encrypted file
-        print("  💾 Writing encrypted file...", end="", flush=True)
+        print("  [>] Writing encrypted file...", end="", flush=True)
         with open(output_path, 'wb') as f:
             f.write(MAGIC_HEADER)
             f.write(VERSION.to_bytes(2, 'big'))
             f.write(len(encrypted_data).to_bytes(8, 'big'))
             f.write(encrypted_data)
-        print(" ✓")
+        print(" OK")
         
         print()
-        print("  ╔" + "═" * 50 + "╗")
-        print("  ║     ✅ ENCRYPTION SUCCESSFUL!                  ║")
-        print("  ╚" + "═" * 50 + "╝")
+        print("  +==================================================+")
+        print("  |         ENCRYPTION SUCCESSFUL!                   |")
+        print("  +==================================================+")
         print()
-        print(f"  📦 Encrypted file: {output_path.name}")
-        print(f"  📊 Original size: {format_size(len(plaintext))}")
-        print(f"  📊 Encrypted size: {format_size(output_path.stat().st_size)}")
+        print(f"  [FILE] Encrypted: {output_path.name}")
+        print(f"  [SIZE] Original: {format_size(len(plaintext))}")
+        print(f"  [SIZE] Encrypted: {format_size(output_path.stat().st_size)}")
         print()
-        print("  ⚠️  Remember to save your encryption key!")
+        print("  [!] Remember to save your encryption key!")
     
     wait_for_enter()
 
 
-# ════════════════════════════════════════════════════════════════════════════════════════
+# ==========================================================================================
 # DECRYPTION
-# ════════════════════════════════════════════════════════════════════════════════════════
+# ==========================================================================================
 
 # Magic headers
 STREAM_MAGIC = b"SVLS"  # Streaming Large file format
@@ -503,12 +505,12 @@ def decrypt_file_menu():
     clear_screen()
     print_header()
     
-    print("╔" + "═" * 50 + "╗")
-    print("║     🔓 DECRYPT A FILE                           ║")
-    print("╚" + "═" * 50 + "╝")
+    print("  +==================================================+")
+    print("  |           DECRYPT A FILE                        |")
+    print("  +==================================================+")
     print()
     
-    print("  📂 Opening file selector...")
+    print("  [*] Opening file selector...")
     print()
     
     file_path = select_file(
@@ -522,20 +524,20 @@ def decrypt_file_menu():
         file_path = input("  File path: ").strip().strip('"').strip("'")
     
     if not file_path:
-        print("  ❌ No file specified.")
+        print("  [ERROR] No file specified.")
         wait_for_enter()
         return
     
     file_path = Path(file_path)
     
     if not file_path.exists():
-        print(f"  ❌ File not found: {file_path}")
+        print(f"  [ERROR] File not found: {file_path}")
         wait_for_enter()
         return
     
     if file_path.suffix != '.qenc':
-        print("  ⚠️  This file doesn't have .qenc extension.")
-        print("  It may not be a valid encrypted file.")
+        print("  [!] This file doesn't have .qenc extension.")
+        print("      It may not be a valid encrypted file.")
         confirm = input("  Try to decrypt anyway? (y/n): ").strip().lower()
         if confirm != 'y':
             wait_for_enter()
@@ -546,7 +548,7 @@ def decrypt_file_menu():
         with open(file_path, 'rb') as f:
             magic = f.read(4)
     except Exception as e:
-        print(f"  ❌ Error reading file: {e}")
+        print(f"  [ERROR] Error reading file: {e}")
         wait_for_enter()
         return
     
@@ -555,15 +557,15 @@ def decrypt_file_menu():
     
     print()
     if is_streaming:
-        print("  ℹ️  Detected: Streaming-encrypted large file")
+        print("  [INFO] Detected: Streaming-encrypted large file")
     else:
-        print("  ℹ️  Detected: Standard encrypted file")
+        print("  [INFO] Detected: Standard encrypted file")
     print()
     
     password = input("  Enter decryption key/password: ").strip()
     
     if not password:
-        print("  ❌ Password is required!")
+        print("  [ERROR] Password is required!")
         wait_for_enter()
         return
     
@@ -571,7 +573,7 @@ def decrypt_file_menu():
     
     # Handle streaming format for large files
     if is_streaming:
-        print("  [⚡] Using streaming decryption for large file...")
+        print("  [*] Using streaming decryption for large file...")
         print()
         
         try:
@@ -595,84 +597,84 @@ def decrypt_file_menu():
             
             if success:
                 print()
-                print("  ╔" + "═" * 50 + "╗")
-                print("  ║     ✅ DECRYPTION SUCCESSFUL!                  ║")
-                print("  ╚" + "═" * 50 + "╝")
+                print("  +==================================================+")
+                print("  |         DECRYPTION SUCCESSFUL!                   |")
+                print("  +==================================================+")
                 print()
-                print(f"  📄 Decrypted file: {Path(result).name}")
-                print(f"  📊 Original name: {original_name}")
-                print(f"  📊 Size: {format_size(Path(result).stat().st_size)}")
+                print(f"  [FILE] Decrypted: {Path(result).name}")
+                print(f"  [INFO] Original name: {original_name}")
+                print(f"  [SIZE] Size: {format_size(Path(result).stat().st_size)}")
             else:
-                print(f"  ❌ Decryption failed: {result}")
+                print(f"  [ERROR] Decryption failed: {result}")
         
         except ImportError as e:
-            print(f"  ❌ Cannot import streaming decryption: {e}")
-            print("     Large file decryption requires encryptor_app.py")
+            print(f"  [ERROR] Cannot import streaming decryption: {e}")
+            print("          Large file decryption requires encryptor_app.py")
         except Exception as e:
-            print(f"  ❌ Decryption failed: {e}")
+            print(f"  [ERROR] Decryption failed: {e}")
         
         wait_for_enter()
         return
     
     # Handle QVLT format (standard small file encryption)
-    print("  🔄 Decrypting file...")
+    print("  [*] Decrypting file...")
     
     vault = get_vault()
     
     # Read encrypted file
-    print("  📖 Reading encrypted file...", end="", flush=True)
+    print("  [>] Reading encrypted file...", end="", flush=True)
     try:
         with open(file_path, 'rb') as f:
             magic = f.read(4)
             if magic != MAGIC_HEADER:
                 print()
-                print("  ❌ Not a valid QVLT encrypted file!")
-                print("     Supported formats: QVLT, SVLS")
+                print("  [ERROR] Not a valid QVLT encrypted file!")
+                print("          Supported formats: QVLT, SVLS")
                 wait_for_enter()
                 return
             
             version = int.from_bytes(f.read(2), 'big')
             enc_len = int.from_bytes(f.read(8), 'big')
             encrypted_data = f.read(enc_len)
-        print(" ✓")
+        print(" OK")
     except MemoryError:
         print()
-        print("  ❌ Out of memory! File too large.")
-        print("     This shouldn't happen for QVLT format files.")
+        print("  [ERROR] Out of memory! File too large.")
+        print("          This shouldn't happen for QVLT format files.")
         wait_for_enter()
         return
     except Exception as e:
         print()
-        print(f"  ❌ Error reading file: {e}")
+        print(f"  [ERROR] Error reading file: {e}")
         wait_for_enter()
         return
     
     # Decrypt
-    print("  🔐 Decrypting...", end="", flush=True)
+    print("  [>] Decrypting...", end="", flush=True)
     try:
         decrypted = vault.decrypt(encrypted_data, password)
-        print(" ✓")
+        print(" OK")
     except ValueError:
         print()
-        print("  ❌ Wrong password! The password you entered is incorrect.")
+        print("  [ERROR] Wrong password! The password you entered is incorrect.")
         wait_for_enter()
         return
     except Exception as e:
         print()
-        print(f"  ❌ Decryption failed: {e}")
+        print(f"  [ERROR] Decryption failed: {e}")
         wait_for_enter()
         return
     
     # Parse metadata
-    print("  📋 Extracting original file...", end="", flush=True)
+    print("  [>] Extracting original file...", end="", flush=True)
     try:
         metadata_len = int.from_bytes(decrypted[:4], 'big')
         metadata = json.loads(decrypted[4:4+metadata_len].decode())
         plaintext = decrypted[4+metadata_len:]
-        print(" ✓")
+        print(" OK")
     except Exception as e:
         print()
-        print(f"  ❌ Error parsing decrypted data: {e}")
+        print(f"  [ERROR] Error parsing decrypted data: {e}")
         wait_for_enter()
         return
     
@@ -680,26 +682,26 @@ def decrypt_file_menu():
     original_name = metadata.get('original_name', 'decrypted_file')
     output_path = file_path.parent / f"decrypted_{original_name}"
     
-    print("  💾 Writing decrypted file...", end="", flush=True)
+    print("  [>] Writing decrypted file...", end="", flush=True)
     with open(output_path, 'wb') as f:
         f.write(plaintext)
-    print(" ✓")
+    print(" OK")
     
     print()
-    print("  ╔" + "═" * 50 + "╗")
-    print("  ║     ✅ DECRYPTION SUCCESSFUL!                  ║")
-    print("  ╚" + "═" * 50 + "╝")
+    print("  +==================================================+")
+    print("  |         DECRYPTION SUCCESSFUL!                   |")
+    print("  +==================================================+")
     print()
-    print(f"  📄 Decrypted file: {output_path.name}")
-    print(f"  📊 Original name: {original_name}")
-    print(f"  📊 Size: {format_size(len(plaintext))}")
+    print(f"  [FILE] Decrypted: {output_path.name}")
+    print(f"  [INFO] Original name: {original_name}")
+    print(f"  [SIZE] Size: {format_size(len(plaintext))}")
     
     wait_for_enter()
 
 
-# ════════════════════════════════════════════════════════════════════════════════════════
+# ==========================================================================================
 # MAIN LOOP
-# ════════════════════════════════════════════════════════════════════════════════════════
+# ==========================================================================================
 
 def main():
     """Main application loop"""
@@ -719,12 +721,12 @@ def main():
         elif choice == '0':
             clear_screen()
             print()
-            print("  👋 Thank you for using Quantum File Encryptor!")
-            print("  🔒 Your files are protected with quantum-resistant encryption.")
+            print("  Thank you for using Quantum File Encryptor!")
+            print("  Your files are protected with quantum-resistant encryption.")
             print()
             break
         else:
-            print("  ❌ Invalid choice. Please try again.")
+            print("  [ERROR] Invalid choice. Please try again.")
             time.sleep(1)
 
 
@@ -733,4 +735,5 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         print()
-        print("  👋 Goodbye!")
+        print("  Goodbye!")
+
