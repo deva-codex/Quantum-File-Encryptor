@@ -9,14 +9,24 @@ if errorlevel 1 (
     cd /d "%TEMP%\QuantumEncryptor"
 )
 
+REM Read version from setup.iss
+set VERSION=Unknown
+for /f "tokens=2 delims==" %%a in ('findstr /C:"MyAppVersion" setup.iss 2^>nul') do (
+    set VERSION=%%a
+)
+set VERSION=%VERSION:"=%
+
 echo.
-echo ========================================
-echo   Quantum File Encryptor
-echo ========================================
+echo ================================================================
+echo   Quantum File Encryptor  v%VERSION%
+echo ================================================================
+echo   Post-Quantum Hybrid Encryption
+echo   FIPS 203 ML-KEM-1024 + AES-256-GCM
+echo ================================================================
 echo.
 
 REM IMPORTANT: Use py -3.14 (NOT -3.14t which is freethreaded and causes GIL errors)
-py -3.14 encryptor_app.py
+py -3.14 encryptor_console.py
 
 if errorlevel 1 (
     echo.

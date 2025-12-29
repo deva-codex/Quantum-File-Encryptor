@@ -2,7 +2,7 @@
 ; Creates a professional Windows installer
 
 #define MyAppName "Quantum File Encryptor"
-#define MyAppVersion "2.3.3"
+#define MyAppVersion "2.3.5"
 #define MyAppPublisher "Quantum Security"
 #define MyAppExeName "QuantumFileEncryptor.exe"
 
@@ -27,7 +27,7 @@ WizardStyle=modern
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ; Info
-AppCopyright=Copyright (C) 2024 Quantum Security
+AppCopyright=Copyright (C) 2025 Quantum Security
 LicenseFile=
 InfoBeforeFile=
 InfoAfterFile=
