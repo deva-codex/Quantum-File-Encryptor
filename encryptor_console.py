@@ -64,12 +64,28 @@ def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
 
+def get_version():
+    """Read version from setup.iss"""
+    try:
+        setup_file = Path(__file__).parent / "setup.iss"
+        if setup_file.exists():
+            import re
+            content = setup_file.read_text()
+            match = re.search(r'#define MyAppVersion "(\d+\.\d+\.\d+)"', content)
+            if match:
+                return match.group(1)
+    except Exception:
+        pass
+    return "2.3.3"  # Fallback version
+
+
 def print_header():
     """Print the application header"""
+    version = get_version()
     print()
     print("╔" + "═" * 78 + "╗")
     print("║" + " " * 78 + "║")
-    print("║" + "   🔐 QUANTUM FILE ENCRYPTOR".center(78) + "║")
+    print("║" + f"   🔐 QUANTUM FILE ENCRYPTOR  v{version}".center(78) + "║")
     if QUANTUM_AVAILABLE:
         print("║" + "   Post-Quantum Hybrid Encryption (ML-KEM-1024 + AES-256-GCM)".center(78) + "║")
     else:
