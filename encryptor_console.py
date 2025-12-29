@@ -124,12 +124,12 @@ def get_version():
 
 
 def print_header():
-    """Print the application header - Professional minimal design"""
+    """Print the application header - Professional emoji icons"""
     version = get_version()
     print()
     print("  ╔══════════════════════════════════════════════════════════════╗")
     print("  ║                                                              ║")
-    print(f"  ║        ◆ QUANTUM FILE ENCRYPTOR  v{version}                   ║")
+    print(f"  ║        🔐 QUANTUM FILE ENCRYPTOR  v{version}                  ║")
     if QUANTUM_AVAILABLE:
         print("  ║     Post-Quantum Hybrid Encryption (ML-KEM + AES-256)       ║")
     else:
@@ -145,15 +145,15 @@ def print_header():
 
 
 def print_menu():
-    """Print the main menu - Professional minimal design"""
+    """Print the main menu - Professional emoji icons"""
     print("  ┌──────────────────────────────────────┐")
     print("  │            MAIN  MENU                │")
     print("  ├──────────────────────────────────────┤")
     print("  │                                      │")
-    print("  │   [1]  ► Encrypt a File              │")
-    print("  │   [2]  ► Decrypt a File              │")
-    print("  │   [3]  ○ Security Information        │")
-    print("  │   [0]  ◄ Exit                        │")
+    print("  │   [1]  🔒 Encrypt a File             │")
+    print("  │   [2]  🔓 Decrypt a File             │")
+    print("  │   [3]  ℹ️  Security Information       │")
+    print("  │   [0]  🚪 Exit                       │")
     print("  │                                      │")
     print("  └──────────────────────────────────────┘")
     print()
@@ -288,11 +288,11 @@ def encrypt_file_menu():
     print_header()
     
     print("  ╔══════════════════════════════════════════════════╗")
-    print("  ║           ► ENCRYPT A FILE                       ║")
+    print("  ║           🔒 ENCRYPT A FILE                      ║")
     print("  ╚══════════════════════════════════════════════════╝")
     print()
     
-    print("  ○ Opening file selector...")
+    print("  📂 Opening file selector...")
     print()
     
     file_path = select_file(
@@ -400,24 +400,24 @@ def encrypt_file_menu():
             if success:
                 print()
                 print("  ╔══════════════════════════════════════════════════╗")
-                print("  ║         ✓ ENCRYPTION SUCCESSFUL                  ║")
+                print("  ║         ✅ ENCRYPTION SUCCESSFUL                  ║")
                 print("  ╚══════════════════════════════════════════════════╝")
                 print()
-                print(f"  ● File: {output_path.name}")
-                print(f"  ● Original: {format_size(file_size)}")
-                print(f"  ● Encrypted: {format_size(Path(result).stat().st_size)}")
+                print(f"  📦 File: {output_path.name}")
+                print(f"  📊 Original: {format_size(file_size)}")
+                print(f"  📊 Encrypted: {format_size(Path(result).stat().st_size)}")
                 print()
                 print("  ┌────────────────────────────────────────────────────────┐")
-                print("  │  ▲ SAVE YOUR ENCRYPTION KEY - YOU WILL NEED IT!       │")
+                print("  │  ⚠️ SAVE YOUR ENCRYPTION KEY - YOU WILL NEED IT!       │")
                 print("  ├────────────────────────────────────────────────────────┤")
                 print(f"  │  KEY: {password[:46]:<50} │")
                 if len(password) > 46:
                     print(f"  │       {password[46:]:<52} │")
                 print("  └────────────────────────────────────────────────────────┘")
                 print()
-                print("  ▲ Without this key, your file CANNOT be recovered!")
+                print("  ⚠️ Without this key, your file CANNOT be recovered!")
             else:
-                print(f"  ✗ Encryption failed: {result}")
+                print(f"  ❌ Encryption failed: {result}")
         
         except ImportError as e:
             print(f"  [ERROR] Cannot import streaming encryption: {e}")
@@ -481,14 +481,14 @@ def encrypt_file_menu():
         
         print()
         print("  ╔══════════════════════════════════════════════════╗")
-        print("  ║         ✓ ENCRYPTION SUCCESSFUL                  ║")
+        print("  ║         ✅ ENCRYPTION SUCCESSFUL                  ║")
         print("  ╚══════════════════════════════════════════════════╝")
         print()
-        print(f"  ● File: {output_path.name}")
-        print(f"  ● Original: {format_size(len(plaintext))}")
-        print(f"  ● Encrypted: {format_size(output_path.stat().st_size)}")
+        print(f"  📦 File: {output_path.name}")
+        print(f"  📊 Original: {format_size(len(plaintext))}")
+        print(f"  📊 Encrypted: {format_size(output_path.stat().st_size)}")
         print()
-        print("  ▲ Remember to save your encryption key!")
+        print("  ⚠️ Remember to save your encryption key!")
     
     wait_for_enter()
 
@@ -506,11 +506,11 @@ def decrypt_file_menu():
     print_header()
     
     print("  ╔══════════════════════════════════════════════════╗")
-    print("  ║           ► DECRYPT A FILE                       ║")
+    print("  ║           🔓 DECRYPT A FILE                      ║")
     print("  ╚══════════════════════════════════════════════════╝")
     print()
     
-    print("  ○ Opening file selector...")
+    print("  📂 Opening file selector...")
     print()
     
     file_path = select_file(
@@ -598,20 +598,20 @@ def decrypt_file_menu():
             if success:
                 print()
                 print("  ╔══════════════════════════════════════════════════╗")
-                print("  ║         ✓ DECRYPTION SUCCESSFUL                  ║")
+                print("  ║         ✅ DECRYPTION SUCCESSFUL                  ║")
                 print("  ╚══════════════════════════════════════════════════╝")
                 print()
-                print(f"  ● File: {Path(result).name}")
-                print(f"  ● Original name: {original_name}")
-                print(f"  ● Size: {format_size(Path(result).stat().st_size)}")
+                print(f"  📄 File: {Path(result).name}")
+                print(f"  📋 Original name: {original_name}")
+                print(f"  📊 Size: {format_size(Path(result).stat().st_size)}")
             else:
-                print(f"  ✗ Decryption failed: {result}")
+                print(f"  ❌ Decryption failed: {result}")
         
         except ImportError as e:
-            print(f"  ✗ Cannot import streaming decryption: {e}")
+            print(f"  ❌ Cannot import streaming decryption: {e}")
             print("    Large file decryption requires encryptor_app.py")
         except Exception as e:
-            print(f"  ✗ Decryption failed: {e}")
+            print(f"  ❌ Decryption failed: {e}")
         
         wait_for_enter()
         return
@@ -689,12 +689,12 @@ def decrypt_file_menu():
     
     print()
     print("  ╔══════════════════════════════════════════════════╗")
-    print("  ║         ✓ DECRYPTION SUCCESSFUL                  ║")
+    print("  ║         ✅ DECRYPTION SUCCESSFUL                  ║")
     print("  ╚══════════════════════════════════════════════════╝")
     print()
-    print(f"  ● File: {output_path.name}")
-    print(f"  ● Original name: {original_name}")
-    print(f"  ● Size: {format_size(len(plaintext))}")
+    print(f"  📄 File: {output_path.name}")
+    print(f"  📋 Original name: {original_name}")
+    print(f"  📊 Size: {format_size(len(plaintext))}")
     
     wait_for_enter()
 
