@@ -1,18 +1,34 @@
 """
 UPGRADE SETUP SCRIPT
-Updates the setup.iss version and applies all improvements made.
+Automatically upgrades version based on GitHub releases.
 Run this before building a new installer.
 """
 
 import re
+import json
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
 # Configuration
 SETUP_FILE = Path(__file__).parent / "setup.iss"
 VERSION_PATTERN = r'#define MyAppVersion "(\d+\.\d+\.\d+)"'
+GITHUB_REPO = "R-A-V-A-N-A/Quantum-File-Encryptor"
 
-def get_current_version():
+def get_github_version():
+    """Fetch latest release version from GitHub"""
+    try:
+        url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+        req = urllib.request.Request(url, headers={'User-Agent': 'Python'})
+        with urllib.request.urlopen(req, timeout=5) as response:
+            data = json.loads(response.read().decode())
+            tag = data.get('tag_name', 'v0.0.0')
+            return tag.lstrip('v')
+    except Exception as e:
+        print(f"  Note: Could not fetch GitHub version ({e})")
+        return None
+
+def get_local_version():
     """Read current version from setup.iss"""
     content = SETUP_FILE.read_text()
     match = re.search(VERSION_PATTERN, content)
@@ -61,78 +77,58 @@ def update_setup_file(new_version: str):
 def print_changelog():
     """Print recent changes"""
     print("""
-╔══════════════════════════════════════════════════════════════════════════════╗
-║                    QUANTUM FILE ENCRYPTOR - UPGRADE LOG                      ║
-╚══════════════════════════════════════════════════════════════════════════════╝
+========================================================================
+             QUANTUM FILE ENCRYPTOR - UPGRADE LOG
+========================================================================
 
 CHANGES IN THIS VERSION:
 
-🔧 Performance Optimizations:
-  • Key size reduced: 128 → 32 bytes (AES-256 standard)
-  • Argon2 memory: 64MB → 32MB (2x faster)
-  • Debug prints removed from encryption
-  • Hybrid CPU+GPU encryption (491 MB/s)
-  • Memory-mapped I/O for huge files (468 MB/s)
-  • Parallel chunk encryption (multi-core)
+[PERFORMANCE]
+  - Key size: 128 -> 32 bytes (AES-256 standard)
+  - Argon2: 64MB -> 32MB (2x faster)
+  - Hybrid CPU+GPU encryption (491 MB/s)
+  - Memory-mapped I/O for huge files (468 MB/s)
+  - Parallel chunk encryption (multi-core)
 
-🔒 Security Fixes:
-  • Split Key (Shamir's Secret Sharing) - fixed for large keys
-  • Self-Destruct - fixed Windows hidden file permission
-  • Lockout System - fixed Windows hidden file permission
-  • Corrupted file handling - graceful error
-  • Empty file encryption - fixed chunk loop
+[SECURITY FIXES]
+  - Split Key (Shamir's) - fixed for large keys
+  - Self-Destruct - fixed Windows permissions
+  - Lockout System - fixed Windows permissions
+  - Corrupted file - graceful error handling
+  - Empty file encryption - fixed
 
-🗂️ New Features:
-  • parallel_crypto.py - Multi-core encryption
-  • mmap_crypto.py - Memory-mapped for files >2GB
-  • HybridEncryptor - CPU+GPU workload split
-  • Auto hardware detection
-
-✅ All 16/16 tests pass!
+[OK] All 16/16 tests pass!
 """)
 
 def main():
     print("\n" + "="*70)
-    print(" QUANTUM FILE ENCRYPTOR - SETUP UPGRADE SCRIPT")
+    print(" QUANTUM FILE ENCRYPTOR - AUTO UPGRADE")
     print("="*70)
     
-    current = get_current_version()
-    print(f"\nCurrent version: {current}")
+    # Get versions
+    local = get_local_version()
+    github = get_github_version()
     
-    print("\nBump type:")
-    print("  1. Patch (x.x.X) - Bug fixes")
-    print("  2. Minor (x.X.0) - New features")
-    print("  3. Major (X.0.0) - Breaking changes")
-    print("  4. Custom version")
-    print("  5. Just update year (no version change)")
+    print(f"\n  Local version:  {local}")
+    print(f"  GitHub version: {github if github else 'N/A'}")
     
-    choice = input("\nChoice [1-5]: ").strip()
+    # Determine new version
+    base_version = github if github else local
+    new_version = bump_version(base_version, "patch")
     
-    if choice == "1":
-        new_version = bump_version(current, "patch")
-    elif choice == "2":
-        new_version = bump_version(current, "minor")
-    elif choice == "3":
-        new_version = bump_version(current, "major")
-    elif choice == "4":
-        new_version = input("Enter new version (x.x.x): ").strip()
-    elif choice == "5":
-        new_version = current
-    else:
-        print("Invalid choice")
-        return 1
+    print(f"\n  -> Upgrading to: {new_version}")
     
-    print(f"\nUpdating to version: {new_version}")
-    
+    # Update
     update_setup_file(new_version)
     
     print_changelog()
     
-    print(f"\n✅ setup.iss updated to version {new_version}")
+    print(f"[OK] setup.iss updated to version {new_version}")
+    print(f"     Copyright updated to {datetime.now().year}")
     print("\nNext steps:")
-    print("  1. Run PyInstaller: pyinstaller --onefile encryptor_app.py")
-    print("  2. Compile installer: Use Inno Setup Compiler on setup.iss")
-    print("  3. Test installer")
+    print("  1. pyinstaller --onefile encryptor_app.py")
+    print("  2. Compile setup.iss with Inno Setup")
+    print("  3. Create GitHub release with tag v" + new_version)
     
     return 0
 
