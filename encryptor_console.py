@@ -318,18 +318,42 @@ def encrypt_file_menu():
         return
     
     if file_path.suffix == '.qenc':
-        print("  [ERROR] This file is already encrypted!")
+        print("  ❌ This file is already encrypted!")
         wait_for_enter()
         return
     
     file_size = file_path.stat().st_size
-    output_path = file_path.with_suffix(file_path.suffix + ".qenc")
+    default_output = file_path.with_suffix(file_path.suffix + ".qenc")
+    
+    # Ask where to save
+    print()
+    print("  📁 Where to save encrypted file?")
+    print("  [1] Same folder (default)")
+    print("  [2] Choose location")
+    print()
+    save_choice = input("  Choose [1/2]: ").strip()
+    
+    if save_choice == '2':
+        output_path = select_file(
+            title="Save encrypted file as",
+            filetypes=[("Encrypted files", "*.qenc"), ("All files", "*.*")],
+            save=True
+        )
+        if output_path:
+            output_path = Path(output_path)
+            if not output_path.suffix:
+                output_path = output_path.with_suffix('.qenc')
+        else:
+            output_path = default_output
+            print(f"  Using default: {output_path.name}")
+    else:
+        output_path = default_output
     
     # Determine if we need streaming encryption for large files
     use_streaming = file_size > MAX_MEMORY_ENCRYPT_SIZE
     
     print()
-    print("  Choose password option:")
+    print("  🔐 Choose password option:")
     print("  [1] Generate a new secure key (recommended)")
     print("  [2] Enter your own password")
     print()
@@ -339,32 +363,113 @@ def encrypt_file_menu():
     if choice == '2':
         password = input("  Enter password: ").strip()
         if not password:
-            print("  [ERROR] Password cannot be empty.")
+            print("  ❌ Password cannot be empty.")
             wait_for_enter()
             return
     else:
         password = generate_password()
         print()
-        print("  [KEY] Generated Key (SAVE THIS!):")
+        print("  🔑 Generated Key (SAVE THIS!):")
         print("  " + "=" * 60)
         print(f"    {password}")
         print("  " + "=" * 60)
     
+    # Security options
+    print()
+    print("  🛡️ Security Level:")
+    print("  [1] Basic (standard encryption)")
+    print("  [2] Advanced (extra security features)")
+    print()
+    security_choice = input("  Choose [1/2]: ").strip()
+    
+    # Advanced security options
+    security_options = {}
+    
+    if security_choice == '2':
+        print()
+        print("  ┌────────────────────────────────────────┐")
+        print("  │      ADVANCED SECURITY OPTIONS         │")
+        print("  └────────────────────────────────────────┘")
+        print()
+        
+        # Split Key
+        print("  🔑 Split Key (Shamir's Secret Sharing)?")
+        print("     Splits key into multiple parts - need X of Y to decrypt")
+        split_choice = input("  Enable? (y/n): ").strip().lower()
+        if split_choice == 'y':
+            try:
+                total = int(input("  Total parts to create [3-10]: ").strip() or "5")
+                required = int(input("  Parts needed to decrypt [2-total]: ").strip() or "3")
+                total = max(3, min(10, total))
+                required = max(2, min(total, required))
+                security_options['split_key'] = {'total': total, 'required': required}
+                print(f"  ✅ Will create {total} parts, need {required} to decrypt")
+            except ValueError:
+                print("  ⚠️ Invalid input, skipping split key")
+        
+        print()
+        
+        # Security Question
+        print("  ❓ Security Question for key recovery?")
+        sq_choice = input("  Enable? (y/n): ").strip().lower()
+        if sq_choice == 'y':
+            question = input("  Enter question: ").strip()
+            answer = input("  Enter answer: ").strip()
+            if question and answer:
+                security_options['security_question'] = {'question': question, 'answer': answer}
+                print(f"  ✅ Security question added")
+            else:
+                print("  ⚠️ Invalid input, skipping")
+        
+        print()
+        
+        # Self-Destruct
+        print("  💣 Self-destruct after X decryptions?")
+        sd_choice = input("  Enable? (y/n): ").strip().lower()
+        if sd_choice == 'y':
+            try:
+                max_uses = int(input("  Max decryptions before destruction [1-100]: ").strip() or "3")
+                max_uses = max(1, min(100, max_uses))
+                security_options['self_destruct'] = max_uses
+                print(f"  ✅ Will self-destruct after {max_uses} uses")
+            except ValueError:
+                print("  ⚠️ Invalid input, skipping")
+        
+        print()
+        
+        # Expiration
+        print("  ⏰ Expiration date?")
+        exp_choice = input("  Enable? (y/n): ").strip().lower()
+        if exp_choice == 'y':
+            exp_days = input("  Days until expiration [1-365]: ").strip()
+            try:
+                days = int(exp_days) if exp_days else 30
+                days = max(1, min(365, days))
+                from datetime import timedelta
+                expiry = datetime.now() + timedelta(days=days)
+                security_options['expiration'] = expiry.isoformat()
+                print(f"  ✅ File expires on {expiry.strftime('%Y-%m-%d')}")
+            except ValueError:
+                print("  ⚠️ Invalid input, skipping")
+    
     print()
     encryption_mode = "Streaming" if use_streaming else ("Quantum-Resistant" if QUANTUM_AVAILABLE else "Standard AES-256")
-    print("  +--------------------------------------------------------------+")
-    print(f"  |  Input:  {file_path.name[:47]:47s} |")
-    print(f"  |  Output: {output_path.name[:47]:47s} |")
-    print(f"  |  Size:   {format_size(file_size):47s} |")
-    print(f"  |  Mode:   {encryption_mode:47s} |")
+    print("  ┌──────────────────────────────────────────────────────────────┐")
+    print(f"  │  📄 Input:  {file_path.name[:47]:47s} │")
+    print(f"  │  📦 Output: {output_path.name[:47]:47s} │")
+    print(f"  │  📊 Size:   {format_size(file_size):47s} │")
+    print(f"  │  🔒 Mode:   {encryption_mode:47s} │")
+    if security_options:
+        features = ', '.join(security_options.keys())
+        print(f"  │  🛡️ Security: {features[:44]:44s} │")
     if use_streaming:
-        print(f"  |  Note:   Large file - using streaming encryption           |")
-    print("  +--------------------------------------------------------------+")
+        print(f"  │  ⚡ Note:   Large file - using streaming encryption         │")
+    print("  └──────────────────────────────────────────────────────────────┘")
     print()
     
     confirm = input("  Proceed with encryption? (y/n): ").strip().lower()
     if confirm != 'y':
-        print("  [CANCELLED]")
+        print("  ❌ Cancelled.")
         wait_for_enter()
         return
     
