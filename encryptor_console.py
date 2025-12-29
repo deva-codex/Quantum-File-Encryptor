@@ -59,6 +59,50 @@ VERSION = 2
 # UTILITY FUNCTIONS
 # ════════════════════════════════════════════════════════════════════════════════════════
 
+# File dialog support (tkinter is built-in)
+def select_file(title="Select a file", filetypes=None, save=False):
+    """Open a file dialog to select a file"""
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+        
+        root = tk.Tk()
+        root.withdraw()  # Hide the main window
+        root.attributes('-topmost', True)  # Bring dialog to front
+        
+        if filetypes is None:
+            filetypes = [("All files", "*.*")]
+        
+        if save:
+            path = filedialog.asksaveasfilename(title=title, filetypes=filetypes)
+        else:
+            path = filedialog.askopenfilename(title=title, filetypes=filetypes)
+        
+        root.destroy()
+        return path if path else None
+    except Exception as e:
+        # Fallback to manual input if tkinter fails
+        print(f"  (File dialog unavailable: {e})")
+        return None
+
+
+def select_folder(title="Select a folder"):
+    """Open a folder dialog"""
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+        
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes('-topmost', True)
+        
+        path = filedialog.askdirectory(title=title)
+        
+        root.destroy()
+        return path if path else None
+    except Exception:
+        return None
+
 def clear_screen():
     """Clear the console screen"""
     os.system('cls' if os.name == 'nt' else 'clear')
@@ -247,11 +291,18 @@ def encrypt_file_menu():
     print("╚" + "═" * 50 + "╝")
     print()
     
-    print("  Enter the full path to the file you want to encrypt:")
-    print("  (You can drag and drop the file here)")
+    print("  📂 Opening file selector...")
     print()
     
-    file_path = input("  File path: ").strip().strip('"').strip("'")
+    file_path = select_file(
+        title="Select file to encrypt",
+        filetypes=[("All files", "*.*")]
+    )
+    
+    if not file_path:
+        # Fallback to manual input
+        print("  Or enter the file path manually:")
+        file_path = input("  File path: ").strip().strip('"').strip("'")
     
     if not file_path:
         print("  ❌ No file specified.")
@@ -450,11 +501,18 @@ def decrypt_file_menu():
     print("╚" + "═" * 50 + "╝")
     print()
     
-    print("  Enter the full path to the encrypted file (.qenc):")
-    print("  (You can drag and drop the file here)")
+    print("  📂 Opening file selector...")
     print()
     
-    file_path = input("  File path: ").strip().strip('"').strip("'")
+    file_path = select_file(
+        title="Select encrypted file to decrypt",
+        filetypes=[("Encrypted files", "*.qenc"), ("All files", "*.*")]
+    )
+    
+    if not file_path:
+        # Fallback to manual input
+        print("  Or enter the file path manually:")
+        file_path = input("  File path: ").strip().strip('"').strip("'")
     
     if not file_path:
         print("  ❌ No file specified.")
