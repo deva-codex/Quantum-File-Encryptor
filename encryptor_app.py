@@ -579,6 +579,9 @@ def split_secret(secret: bytes, num_shares: int, threshold: int) -> list:
     """
     Split a secret into N shares using Shamir's Secret Sharing.
     
+    Handles secrets of any size by processing in 31-byte chunks
+    (to stay within 256-bit prime field).
+    
     Args:
         secret: The secret bytes to split
         num_shares: Total number of shares to create (N)
@@ -592,29 +595,51 @@ def split_secret(secret: bytes, num_shares: int, threshold: int) -> list:
     if threshold < 2:
         raise ValueError("Threshold must be at least 2")
     
-    # Use a large prime for the field
-    # This prime is larger than any possible 256-bit number
+    # Use a large prime for the field (256-bit)
     PRIME = 2**256 - 189
     
-    # Convert secret to integer
-    secret_int = int.from_bytes(secret, 'big')
+    # Chunk size: 31 bytes to stay under 256 bits
+    CHUNK_SIZE = 31
     
-    # Generate random coefficients for polynomial (degree = threshold - 1)
-    # f(x) = secret + a1*x + a2*x^2 + ... + a(t-1)*x^(t-1)
-    coefficients = [secret_int]
-    for _ in range(threshold - 1):
-        coefficients.append(secrets.randbelow(PRIME))
+    # Pad secret to multiple of chunk size
+    padded_len = ((len(secret) + CHUNK_SIZE - 1) // CHUNK_SIZE) * CHUNK_SIZE
+    padded_secret = secret.ljust(padded_len, b'\x00')
     
-    # Evaluate polynomial at points 1, 2, 3, ..., num_shares
+    # Split into chunks
+    chunks = [padded_secret[i:i+CHUNK_SIZE] for i in range(0, padded_len, CHUNK_SIZE)]
+    
+    # Initialize shares for each participant
+    all_shares = [[] for _ in range(num_shares)]
+    
+    # Process each chunk with Shamir's Secret Sharing
+    for chunk in chunks:
+        chunk_int = int.from_bytes(chunk, 'big')
+        
+        # Generate random coefficients for polynomial
+        # f(x) = secret + a1*x + a2*x^2 + ... + a(t-1)*x^(t-1)
+        coefficients = [chunk_int]
+        for _ in range(threshold - 1):
+            coefficients.append(secrets.randbelow(PRIME))
+        
+        # Evaluate polynomial at points 1, 2, ..., num_shares
+        for x in range(1, num_shares + 1):
+            y = 0
+            for i, coef in enumerate(coefficients):
+                y = (y + coef * pow(x, i, PRIME)) % PRIME
+            
+            # Store chunk share (32 bytes to handle any result)
+            chunk_share = y.to_bytes(32, 'big')
+            all_shares[x-1].append(chunk_share)
+    
+    # Combine chunk shares into final shares
+    # Format: [original_len (2 bytes)][num_chunks (2 bytes)][chunk_shares...]
     shares = []
     for x in range(1, num_shares + 1):
-        y = 0
-        for i, coef in enumerate(coefficients):
-            y = (y + coef * pow(x, i, PRIME)) % PRIME
-        
-        # Convert to bytes
-        share_bytes = y.to_bytes(33, 'big')  # 33 bytes to handle overflow
-        shares.append((x, share_bytes))
+        share_data = len(secret).to_bytes(2, 'big')  # Original secret length
+        share_data += len(chunks).to_bytes(2, 'big')  # Number of chunks
+        for chunk_share in all_shares[x-1]:
+            share_data += chunk_share
+        shares.append((x, share_data))
     
     return shares
 
@@ -623,6 +648,8 @@ def combine_shares(shares: list) -> bytes:
     """
     Reconstruct a secret from shares using Lagrange interpolation.
     
+    Handles chunked shares created by split_secret.
+    
     Args:
         shares: List of (index, share_bytes) tuples
     
@@ -630,31 +657,56 @@ def combine_shares(shares: list) -> bytes:
         The reconstructed secret bytes
     """
     PRIME = 2**256 - 189
+    CHUNK_SHARE_SIZE = 32  # Each chunk share is 32 bytes
     
-    # Convert shares to integers
-    points = [(x, int.from_bytes(share, 'big')) for x, share in shares]
+    if not shares or len(shares) < 2:
+        raise ValueError("Need at least 2 shares to reconstruct")
     
-    # Lagrange interpolation to find f(0) = secret
-    secret = 0
+    # Parse share format: [original_len (2)][num_chunks (2)][chunk_shares...]
+    first_share_data = shares[0][1]
+    original_len = int.from_bytes(first_share_data[0:2], 'big')
+    num_chunks = int.from_bytes(first_share_data[2:4], 'big')
     
-    for i, (xi, yi) in enumerate(points):
-        # Calculate Lagrange basis polynomial at x=0
-        numerator = 1
-        denominator = 1
+    # Extract chunk shares from each share
+    all_chunk_points = [[] for _ in range(num_chunks)]
+    
+    for x, share_data in shares:
+        # Skip header (4 bytes)
+        offset = 4
+        for chunk_idx in range(num_chunks):
+            chunk_share = share_data[offset:offset + CHUNK_SHARE_SIZE]
+            chunk_int = int.from_bytes(chunk_share, 'big')
+            all_chunk_points[chunk_idx].append((x, chunk_int))
+            offset += CHUNK_SHARE_SIZE
+    
+    # Reconstruct each chunk using Lagrange interpolation
+    reconstructed_chunks = []
+    
+    for chunk_idx in range(num_chunks):
+        points = all_chunk_points[chunk_idx]
         
-        for j, (xj, _) in enumerate(points):
-            if i != j:
-                numerator = (numerator * (-xj)) % PRIME
-                denominator = (denominator * (xi - xj)) % PRIME
+        # Lagrange interpolation to find f(0) = secret chunk
+        chunk_secret = 0
         
-        # Lagrange coefficient
-        lagrange = (numerator * _mod_inverse(denominator, PRIME)) % PRIME
+        for i, (xi, yi) in enumerate(points):
+            numerator = 1
+            denominator = 1
+            
+            for j, (xj, _) in enumerate(points):
+                if i != j:
+                    numerator = (numerator * (-xj)) % PRIME
+                    denominator = (denominator * (xi - xj)) % PRIME
+            
+            lagrange = (numerator * _mod_inverse(denominator, PRIME)) % PRIME
+            chunk_secret = (chunk_secret + yi * lagrange) % PRIME
         
-        # Add contribution
-        secret = (secret + yi * lagrange) % PRIME
+        # Convert back to bytes (31 bytes per chunk)
+        chunk_bytes = chunk_secret.to_bytes(31, 'big')
+        reconstructed_chunks.append(chunk_bytes)
     
-    # Convert back to bytes (original key size)
-    return secret.to_bytes(128, 'big')[-128:]  # Take last 128 bytes
+    # Combine chunks and trim to original length
+    full_secret = b''.join(reconstructed_chunks)
+    return full_secret[:original_len]
 
 
 def format_share(index: int, share_bytes: bytes, total: int, threshold: int) -> str:
@@ -686,6 +738,7 @@ def parse_share(share_string: str) -> tuple:
 
 def get_destruct_file(encrypted_file: Path) -> Path:
     """Get path to self-destruct counter file"""
+    encrypted_file = Path(encrypted_file)  # Ensure Path object
     return encrypted_file.with_suffix(encrypted_file.suffix + '.destruct')
 
 
@@ -738,6 +791,15 @@ def increment_destruct_counter(encrypted_file: Path) -> tuple:
         return False, None
     
     try:
+        # On Windows, clear hidden attribute before reading/writing
+        if sys.platform == 'win32':
+            try:
+                import ctypes
+                # Clear hidden attribute (set to normal = 0x80)
+                ctypes.windll.kernel32.SetFileAttributesW(str(destruct_file), 0x80)
+            except (AttributeError, OSError):
+                pass
+        
         with open(destruct_file, 'r') as f:
             data = json.load(f)
         
@@ -747,7 +809,7 @@ def increment_destruct_counter(encrypted_file: Path) -> tuple:
         with open(destruct_file, 'w') as f:
             json.dump(data, f)
         
-        # Make hidden on Windows
+        # Make hidden again on Windows
         if sys.platform == 'win32':
             try:
                 import ctypes
