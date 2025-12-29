@@ -149,10 +149,9 @@ def print_menu():
     print("┌" + "─" * 40 + "┐")
     print("│         MAIN MENU                     │")
     print("├" + "─" * 40 + "┤")
-    print("│  [1] 🔑 Generate Encryption Key       │")
-    print("│  [2] 🔒 Encrypt a File                │")
-    print("│  [3] 🔓 Decrypt a File                │")
-    print("│  [4] ℹ️  View Security Information     │")
+    print("│  [1]  Encrypt a File                │")
+    print("│  [2] 🔓 Decrypt a File                │")
+    print("│  [3] ℹ️  View Security Information     │")
     print("│  [0] 🚪 Exit                          │")
     print("└" + "─" * 40 + "┘")
     print()
@@ -406,7 +405,15 @@ def encrypt_file_menu():
                 print(f"  📊 Original size: {format_size(file_size)}")
                 print(f"  📊 Encrypted size: {format_size(Path(result).stat().st_size)}")
                 print()
-                print("  ⚠️  Remember to save your encryption key!")
+                print("  ┌" + "─" * 56 + "┐")
+                print("  │  ⚠️  SAVE YOUR ENCRYPTION KEY - YOU WILL NEED IT!    │")
+                print("  ├" + "─" * 56 + "┤")
+                print(f"  │  🔑 KEY: {password[:40]:<44} │")
+                if len(password) > 40:
+                    print(f"  │         {password[40:]:<48} │")
+                print("  └" + "─" * 56 + "┘")
+                print()
+                print("  ⚠️  Without this key, your file CANNOT be recovered!")
             else:
                 print(f"  ❌ Encryption failed: {result}")
         
@@ -701,15 +708,13 @@ def main():
         print_header()
         print_menu()
         
-        choice = input("  Enter your choice [0-4]: ").strip()
+        choice = input("  Enter your choice [0-3]: ").strip()
         
         if choice == '1':
-            generate_key_menu()
-        elif choice == '2':
             encrypt_file_menu()
-        elif choice == '3':
+        elif choice == '2':
             decrypt_file_menu()
-        elif choice == '4':
+        elif choice == '3':
             view_security_info()
         elif choice == '0':
             clear_screen()
