@@ -20,7 +20,7 @@ SECURITY FEATURES:
 # ============================================================================
 # VERSION AND UPDATE CONFIGURATION
 # ============================================================================
-APP_VERSION = "2.3.2"
+APP_VERSION = "2.3.6"
 GITHUB_REPO = "R-A-V-A-N-A/Quantum-File-Encryptor"
 GITHUB_API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 GITHUB_RELEASES_URL = f"https://github.com/{GITHUB_REPO}/releases/latest"
@@ -997,7 +997,7 @@ def unzip_folder(zip_path: Path, output_dir: Path = None, progress_callback=None
 
 
 def untar_folder(tar_path: Path, output_dir: Path = None, progress_callback=None) -> Path:
-    """
+    """ 
     Extract a tar.gz file back to a folder.
     Returns the path to the extracted folder.
     """
