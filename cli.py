@@ -1,5 +1,5 @@
 """
-🔐 QUANTUM FILE ENCRYPTOR - Command Line Interface
+🔐 Entangle - Command Line Interface
 
 Usage:
     python cli.py encrypt <file> [--password <password>]  Encrypt a file
@@ -157,7 +157,7 @@ def show_info():
     """Show security information"""
     print()
     print("=" * 60)
-    print("   🔐 QUANTUM FILE ENCRYPTOR - Security Information")
+    print("   🔐 Entangle - Security Information")
     print("=" * 60)
     print()
     
@@ -267,7 +267,7 @@ def decrypt_file(input_path: str, password: str):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="🔐 Quantum File Encryptor - CLI",
+        description="🔐 Entangle - CLI",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -302,9 +302,9 @@ Examples:
     print()
     print("╔══════════════════════════════════════════════════════════════╗")
     if QUANTUM_AVAILABLE:
-        print("║   🔐 QUANTUM FILE ENCRYPTOR - Post-Quantum Hybrid Encryption║")
+        print("║   🔐 Entangle - Post-Quantum Hybrid Encryption║")
     else:
-        print("║   🔐 QUANTUM FILE ENCRYPTOR - Standard Edition              ║")
+        print("║   🔐 Entangle - Standard Edition              ║")
     print("╚══════════════════════════════════════════════════════════════╝")
     print()
     

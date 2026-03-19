@@ -1,7 +1,7 @@
 """
 +==================================================================================================+
 |                                                                                                  |
-|   QUANTUM FILE ENCRYPTOR - Interactive Console Version                                           |
+|   Entangle - Interactive Console Version                                           |
 |                                                                                                  |
 |   No GUI dependencies required - works on ANY Python installation!                              |
 |   Uses Post-Quantum Hybrid Encryption (QuantumSecureVault)                                      |
@@ -303,7 +303,7 @@ def print_header():
     print()
     print("  ╔══════════════════════════════════════════════════════════════╗")
     print("  ║                                                              ║")
-    print(f"  ║        🔐 QUANTUM FILE ENCRYPTOR  v{version}                  ║")
+    print(f"  ║        🔐 Entangle  v{version}                  ║")
     if QUANTUM_AVAILABLE:
         print("  ║     Post-Quantum Hybrid Encryption (ML-KEM + AES-256)       ║")
     else:
@@ -1641,7 +1641,7 @@ def main():
         elif choice == '0':
             clear_screen()
             print()
-            print("  Thank you for using Quantum File Encryptor!")
+            print("  Thank you for using Entangle!")
             print("  Your files are protected with quantum-resistant encryption.")
             print()
             break

@@ -1,7 +1,7 @@
 """
-Quantum File Encryptor - Modern GUI Edition
+Entangle - Modern GUI Edition
 ============================================
-A beautiful dark-mode GUI for the Quantum File Encryptor.
+A beautiful dark-mode GUI for the Entangle.
 
 Features:
     - Drag-and-drop file support
@@ -45,7 +45,7 @@ class QuantumEncryptorGUI(ctk.CTk):
         super().__init__()
         
         # Window setup
-        self.title("Quantum File Encryptor")
+        self.title("Entangle")
         self.geometry("800x700")
         self.minsize(700, 600)
         
@@ -81,7 +81,7 @@ class QuantumEncryptorGUI(ctk.CTk):
         
         title = ctk.CTkLabel(
             header_frame,
-            text="🔐 Quantum File Encryptor",
+            text="🔐 Entangle",
             font=ctk.CTkFont(size=28, weight="bold")
         )
         title.pack(pady=(10, 5))

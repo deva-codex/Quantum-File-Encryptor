@@ -55,7 +55,7 @@
 
 ## 🎯 Overview
 
-**Quantum File Encryptor** is a production-grade, post-quantum cryptographic system designed to secure files against both classical and quantum computer attacks. Built with FIPS 203/204 compliant algorithms, it implements a hybrid encryption architecture that combines ML-KEM-1024 (NIST standardized post-quantum key encapsulation) with AES-256-GCM authenticated encryption.
+**Entangle** is a production-grade, post-quantum cryptographic system designed to secure files against both classical and quantum computer attacks. Built with FIPS 203/204 compliant algorithms, it implements a hybrid encryption architecture that combines ML-KEM-1024 (NIST standardized post-quantum key encapsulation) with AES-256-GCM authenticated encryption.
 
 ### Why This Matters
 
@@ -463,7 +463,7 @@ python encryptor_app.py
 
 ```
 ╔═════════════════════════════════════════════════════════════════╗
-║                      QUANTUM FILE ENCRYPTOR                     ║
+║                      Entangle                     ║
 ║━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━║
 ║          Post-Quantum Hybrid Encryption • FIPS 203/204          ║
 ╠═════════════════════════════════════════════════════════════════╣

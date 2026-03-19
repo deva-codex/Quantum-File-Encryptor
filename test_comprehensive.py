@@ -54,7 +54,7 @@ def setup():
     """Create test directory"""
     TEST_DIR.mkdir(exist_ok=True)
     print("\n" + "="*70)
-    print(" COMPREHENSIVE QUANTUM FILE ENCRYPTOR TEST SUITE")
+    print(" COMPREHENSIVE Entangle TEST SUITE")
     print("="*70 + "\n")
 
 def cleanup():

@@ -1,7 +1,7 @@
 """
 ╔══════════════════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                                  ║
-║   🔐 QUANTUM FILE ENCRYPTOR - GUI Application (QUANTUM VAULT EDITION)                           ║
+║   🔐 Entangle - GUI Application (QUANTUM VAULT EDITION)                           ║
 ║                                                                                                  ║
 ║   A powerful file encryption tool using Post-Quantum Hybrid Encryption                          ║
 ║                                                                                                  ║
@@ -221,7 +221,7 @@ class QuantumFileEncryptorApp:
     
     def __init__(self):
         self.root = tk.Tk()
-        self.root.title("🔐 Quantum File Encryptor")
+        self.root.title("🔐 Entangle")
         self.root.geometry("800x650")
         self.root.configure(bg=Theme.BG_DARK)
         self.root.minsize(700, 550)
@@ -275,7 +275,7 @@ class QuantumFileEncryptorApp:
         header.pack(fill=tk.X)
         
         # Title
-        title = tk.Label(header, text="🔐 Quantum File Encryptor",
+        title = tk.Label(header, text="🔐 Entangle",
                         bg=Theme.BG_DARK, fg=Theme.TEXT_PRIMARY,
                         font=("Segoe UI", 24, "bold"))
         title.pack()
@@ -613,7 +613,7 @@ class QuantumFileEncryptorApp:
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("   🔐 QUANTUM FILE ENCRYPTOR")
+    print("   🔐 Entangle")
     if QUANTUM_AVAILABLE:
         print("   Post-Quantum Hybrid Encryption (ML-KEM-1024)")
     else:

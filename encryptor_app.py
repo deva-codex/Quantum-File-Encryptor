@@ -1,5 +1,5 @@
 """
-QUANTUM FILE ENCRYPTOR - POST-QUANTUM HYBRID ENCRYPTION
+Entangle - POST-QUANTUM HYBRID ENCRYPTION
 Uses QuantumSecureVault: FIPS 203 ML-KEM-1024 + AES-256-GCM + FIPS 204 ML-DSA-87
 
 ENCRYPT: Generates a unique KEY for you to copy and save
@@ -1565,7 +1565,7 @@ def show_header():
     width = 65
     print()
     print(c("╔" + "═" * width + "╗", Colors.BRIGHT_CYAN))
-    print(c("║", Colors.BRIGHT_CYAN) + c("QUANTUM FILE ENCRYPTOR".center(width), Colors.HEADER) + c("║", Colors.BRIGHT_CYAN))
+    print(c("║", Colors.BRIGHT_CYAN) + c("Entangle".center(width), Colors.HEADER) + c("║", Colors.BRIGHT_CYAN))
     print(c("║", Colors.BRIGHT_CYAN) + c("━" * width, Colors.CYAN) + c("║", Colors.BRIGHT_CYAN))
     if QUANTUM_AVAILABLE:
         print(c("║", Colors.BRIGHT_CYAN) + c("Post-Quantum Hybrid Encryption • FIPS 203/204".center(width), Colors.MUTED) + c("║", Colors.BRIGHT_CYAN))
@@ -3006,7 +3006,7 @@ def main():
         elif choice == '0':
             clear()
             print()
-            print(c("  ✨ Thank you for using Quantum File Encryptor!", Colors.BRIGHT_CYAN))
+            print(c("  ✨ Thank you for using Entangle!", Colors.BRIGHT_CYAN))
             print(c("     Your files are safe. Stay secure! 🔐", Colors.MUTED))
             print()
             break

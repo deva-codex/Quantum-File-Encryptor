@@ -1,5 +1,5 @@
 """
-🔐 QUANTUM FILE ENCRYPTOR - Web-Based GUI
+🔐 Entangle - Web-Based GUI
 A modern, WinRAR-like interface with drag-and-drop support
 Uses Post-Quantum Hybrid Encryption (QuantumSecureVault)
 """
@@ -200,7 +200,7 @@ def start_server():
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("   🔐 QUANTUM FILE ENCRYPTOR - Web GUI")
+    print("   🔐 Entangle - Web GUI")
     if QUANTUM_AVAILABLE:
         print("   Post-Quantum Hybrid Encryption (ML-KEM-1024)")
     else:

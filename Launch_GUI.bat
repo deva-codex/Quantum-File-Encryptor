@@ -1,8 +1,8 @@
 @echo off
-title Quantum File Encryptor - GUI
+title Entangle - GUI
 echo.
 echo ========================================
-echo   Quantum File Encryptor - Web GUI
+echo   Entangle - Web GUI
 echo ========================================
 echo.
 echo Starting web interface...

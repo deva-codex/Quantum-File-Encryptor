@@ -1,5 +1,5 @@
 """
-Quantum File Encryptor - Futuristic Web GUI
+Entangle - Futuristic Web GUI
 ============================================
 A stunning Star Atlas-inspired interface using Eel.
 
@@ -306,7 +306,7 @@ def get_file_security_question(file_path):
 def main():
     print()
     print("=" * 60)
-    print("  QUANTUM FILE ENCRYPTOR - FUTURISTIC GUI")
+    print("  Entangle - FUTURISTIC GUI")
     print("=" * 60)
     print()
     print("  Starting web interface...")

@@ -1,5 +1,5 @@
 @echo off
-title Quantum File Encryptor
+title Entangle
 
 REM Handle UNC paths (WSL, network drives, etc.)
 pushd "%~dp0"
@@ -18,7 +18,7 @@ set VERSION=%VERSION:"=%
 
 echo.
 echo ================================================================
-echo   Quantum File Encryptor  v%VERSION%
+echo   Entangle  v%VERSION%
 echo ================================================================
 echo   Post-Quantum Hybrid Encryption
 echo   FIPS 203 ML-KEM-1024 + AES-256-GCM

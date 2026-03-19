@@ -123,7 +123,7 @@ def step4_git_tag():
 def main():
     print("""
 ========================================================================
-         QUANTUM FILE ENCRYPTOR - BUILD SCRIPT
+         Entangle - BUILD SCRIPT
 ========================================================================
     
 This script will:

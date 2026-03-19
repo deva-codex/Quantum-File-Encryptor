@@ -78,7 +78,7 @@ def print_changelog():
     """Print recent changes"""
     print("""
 ========================================================================
-             QUANTUM FILE ENCRYPTOR - UPGRADE LOG
+             Entangle - UPGRADE LOG
 ========================================================================
 
 CHANGES IN THIS VERSION:
@@ -102,7 +102,7 @@ CHANGES IN THIS VERSION:
 
 def main():
     print("\n" + "="*70)
-    print(" QUANTUM FILE ENCRYPTOR - AUTO UPGRADE")
+    print(" Entangle - AUTO UPGRADE")
     print("="*70)
     
     # Get versions

@@ -1,6 +1,6 @@
 """
 INDEPENDENT MANUAL VERIFICATION SCRIPT
-Tests each feature of Quantum File Encryptor independently
+Tests each feature of Entangle independently
 NOT using any of the existing test files
 """
 

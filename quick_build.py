@@ -45,7 +45,7 @@ def get_source_modified_time():
 def main():
     print()
     print("=" * 60)
-    print("  QUICK BUILD - Quantum File Encryptor")
+    print("  QUICK BUILD - Entangle")
     print("=" * 60)
     print()
     print("  This script will:")
